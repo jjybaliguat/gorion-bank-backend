@@ -5,9 +5,9 @@ import com.justinejeraldbaliguat.bankingsystemproject.service.TransactionService
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @Controller
 @RequestMapping("/api/transaction")
@@ -19,15 +19,22 @@ public class TransactionController {
         this.transactionService = transactionService;
     }
 
-    @PostMapping()
-    public ResponseEntity<?> createTransaction(@RequestBody TransactionRequestDTO transaction) {
+    @PostMapping("{id}")
+    public ResponseEntity<?> createTransaction(@PathVariable Long id, @RequestBody TransactionRequestDTO transaction) {
         return switch (transaction.getType()) {
-            case Deposit ->
-                    ResponseEntity.ok(transactionService.deposit(transaction.getFromAccountId(), transaction.getAmount()));
-            case Withdraw ->
-                    ResponseEntity.ok(transactionService.withdraw(transaction.getFromAccountId(), transaction.getAmount()));
+            case DEPOSIT ->
+                    ResponseEntity.ok(transactionService.deposit(id, transaction.getAmount()));
+            case WITHDRAW ->
+                    ResponseEntity.ok(transactionService.withdraw(id, transaction.getAmount()));
+            case TRANSFER ->
+                    ResponseEntity.ok(transactionService.transfer(id, transaction.getToAccountNumber(), transaction.getAmount()));
             default -> ResponseEntity.ok().build();
         };
 
+    }
+
+    @GetMapping("{id}")
+    public ResponseEntity<?> getTransactions(@PathVariable Long id) {
+        return ResponseEntity.ok(transactionService.getTransactions(id));
     }
 }

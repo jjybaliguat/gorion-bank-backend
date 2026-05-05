@@ -46,6 +46,8 @@ public class AuthService {
                 .orElseThrow(() -> new AccountNotFoundException("Account not found"));
 
         UserResponseDTO userResponseDTO = UserMapper.toUserDTO(user, account);
+        System.out.println(user.getUserName());
+        System.out.println(userResponseDTO.getUserName());
 
         return AuthMapper.toLoginResponseDTO(userResponseDTO, accessToken,  refreshToken);
     }

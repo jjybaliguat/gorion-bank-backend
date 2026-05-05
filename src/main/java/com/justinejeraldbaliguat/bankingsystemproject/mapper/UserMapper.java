@@ -31,7 +31,9 @@ public class UserMapper {
         dto.setMiddleName(user.getMiddleName());
         dto.setLastName(user.getLastName());
         dto.setPhoneNumber(user.getPhoneNumber());
+        System.out.println(user.getUserName());
         dto.setUserName(user.getUsername());
+        System.out.println(dto.getUserName());
         dto.setEmail(user.getEmail());
         dto.setVerified(user.isVerified());
 

@@ -3,6 +3,8 @@ package com.justinejeraldbaliguat.bankingsystemproject.controller;
 import com.justinejeraldbaliguat.bankingsystemproject.dto.LoginRequestDTO;
 import com.justinejeraldbaliguat.bankingsystemproject.dto.LoginResponseDTO;
 import com.justinejeraldbaliguat.bankingsystemproject.exceptions.UserNotFoundException;
+import com.justinejeraldbaliguat.bankingsystemproject.mapper.AuthMapper;
+import com.justinejeraldbaliguat.bankingsystemproject.mapper.UserMapper;
 import com.justinejeraldbaliguat.bankingsystemproject.model.User;
 import com.justinejeraldbaliguat.bankingsystemproject.repository.UserRepository;
 import com.justinejeraldbaliguat.bankingsystemproject.service.AuthService;
@@ -117,7 +119,7 @@ public class AuthController {
 
         response.addHeader(HttpHeaders.SET_COOKIE, refreshCookie.toString());
 
-        return ResponseEntity.ok(authService.login(request));
+        return ResponseEntity.ok(AuthMapper.toLoginResponseDTO(auth.getUser(), auth.getAccessToken()));
     }
 
     @PostMapping("/logout")
@@ -130,7 +132,7 @@ public class AuthController {
                 .httpOnly(true)
                 .secure(false) // true in production
                 .path("/api/auth/refresh")
-                .maxAge(60 * 60)
+                .maxAge(0)
                 .sameSite("strict")
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
@@ -169,6 +171,6 @@ public class AuthController {
 
         String newAccessToken = jwtService.generateAccessToken(user);
 
-        return ResponseEntity.ok(Map.of("accessToken", newAccessToken));
+        return ResponseEntity.ok(Map.of("accessToken", newAccessToken, "user", UserMapper.toUserDTO(user, user.getAccounts().getFirst())));
     }
 }
